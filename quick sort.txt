@@ -1,0 +1,74 @@
+import random
+import time
+import matplotlib.pyplot as plt
+def pivot_first(arr, low, high):
+    return low
+
+def pivot_last(arr, low, high):
+    return high
+
+def pivot_random(arr, low, high):
+    return random.randint(low, high)
+
+def pivot_median_of_three(arr, low, high):
+    mid = (low + high) // 2
+    trio = [(arr[low], low), (arr[mid], mid), (arr[high], high)]
+    trio.sort(key=lambda x: x[0])
+    return trio[1][1]
+def partition(arr, low, high, pivot_func):
+    pivot_index = pivot_func(arr, low, high)
+    arr[pivot_index], arr[high] = arr[high], arr[pivot_index]
+    
+    pivot = arr[high]
+    i = low - 1
+
+    for j in range(low, high):
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+def quick_sort(arr, low, high, pivot_func):
+    if low < high:
+        pi = partition(arr, low, high, pivot_func)
+        quick_sort(arr, low, pi - 1, pivot_func)
+        quick_sort(arr, pi + 1, high, pivot_func)
+
+def analyze_performance():
+    sizes = [100, 500, 1000, 2000, 5000]
+    
+    strategies = {
+        "First Pivot": pivot_first,
+        "Last Pivot": pivot_last,
+        "Random Pivot": pivot_random,
+        "Median of Three": pivot_median_of_three
+    }
+
+    results = {key: [] for key in strategies}
+
+    for size in sizes:
+        original = [random.randint(1, 10000) for _ in range(size)]
+
+        for name, pivot_func in strategies.items():
+            arr = original.copy()
+
+            start = time.time()
+            quick_sort(arr, 0, len(arr) - 1, pivot_func)
+            end = time.time()
+
+            results[name].append(end - start)
+    for name in strategies:
+        plt.plot(sizes, results[name], label=name)
+
+    plt.xlabel("Input Size")
+    plt.ylabel("Time (seconds)")
+    plt.title("Quick Sort Performance Comparison")
+    plt.legend()
+    plt.grid()
+
+    plt.show()
+
+if __name__ == "__main__":
+    analyze_performance()
